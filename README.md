@@ -8,11 +8,17 @@ matches, and builds the page. Claude returns labels only: titles, abstracts and
 links always come straight from the feed. Replacements are left out; new papers
 and cross-lists are kept.
 
+The script runs on its own, whenever you call it. The optional daily run uses a
+systemd user timer, so that part needs Linux with systemd. On other systems,
+such as macOS, run the script by hand or with another scheduler: see
+[Without systemd](#without-systemd-macos-and-others).
+
 ## Requirements
 
 - Python 3.11 or later (no extra packages)
 - [Claude Code](https://code.claude.com/docs), installed and signed in with your
   Claude plan. Runs count towards your plan's usage limits.
+- systemd, only for the automatic daily run
 
 ## Install
 
@@ -88,6 +94,8 @@ arxiv-sort --date 2026-12-23 --output ~/arxiv/test.html
 
 ## Run it every day
 
+### With systemd
+
 ```
 ./install.sh --timer
 ```
@@ -102,6 +110,39 @@ systemctl --user start arxiv-sort.service        # run now
 journalctl --user -u arxiv-sort.service          # log
 systemctl --user disable --now arxiv-sort.timer  # switch off
 ```
+
+### Without systemd (macOS and others)
+
+The script itself does not use systemd, and should run anywhere Python and
+Claude Code do, though it has not been tested on macOS. Either:
+
+- run `./install.sh` without `--timer`. It also copies the two systemd files,
+  which are harmless without systemd; or
+- skip the installer and run the script from the repo, after editing the
+  configuration:
+
+  ```
+  cp config.example.toml config.toml
+  ./arxiv-sort.py --config config.toml --output ~/arxiv/today.html
+  ```
+
+On macOS, check `python3 --version` first: the Python that comes with Apple's
+developer tools may be older than 3.11. The configuration and saved data use the
+same `~/.config` and `~/.local/share` paths as on Linux.
+
+For a daily run, have your own scheduler, such as launchd on macOS or cron, run
+this command:
+
+```
+~/.local/bin/arxiv-sort --output ~/arxiv/{date}.html --output ~/arxiv/latest.html
+```
+
+- Schedule it Monday to Friday, some time after midnight New York time. The feed
+  only carries the current day, so a day without a run is lost.
+- Schedulers often have a shorter `PATH` than your terminal. If needed, start the
+  command with the full path to Python 3.11 or later, and set `claude_command` to
+  the full path of `claude`.
+- launchd does not expand `~`, so write out the path to the script there.
 
 ## Troubleshooting
 

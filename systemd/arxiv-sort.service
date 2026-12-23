@@ -1,0 +1,6 @@
+[Unit]
+Description=Sort today's arXiv papers
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/bin/arxiv-sort --output %h/arxiv/{date}.html --output %h/arxiv/latest.html

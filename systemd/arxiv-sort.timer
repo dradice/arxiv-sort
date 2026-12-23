@@ -1,0 +1,11 @@
+[Unit]
+Description=Sort today's arXiv papers every weekday
+
+[Timer]
+# The feed updates at midnight US Eastern time (normally 06:00 in Rome).
+OnCalendar=Mon..Fri 00:30 America/New_York
+# If the laptop was off or asleep, run as soon as it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,38 @@
+# Copied to ~/.config/arxiv-sort/config.toml by install.sh; edit that copy.
+
+# arXiv channels to read: whole archives ("astro-ph") or single ones ("astro-ph.HE")
+channels = ["astro-ph", "gr-qc"]
+
+model = "haiku"
+catch_all = "Everything else"
+
+# Optional settings, with their defaults:
+# batch_size = 40             # papers per call to Claude
+# mathjax = true              # render LaTeX in the page (loads MathJax from the web)
+# claude_command = "claude"   # e.g. "toolbox run claude" if it lives in a toolbox
+
+# Categories appear on the page in this order, so put the most important first.
+# The description is what Claude goes by: say what belongs, and what doesn't.
+# The three below are examples to replace with your own.
+
+[[category]]
+title = "Neutron star mergers"
+description = """
+Binary neutron star and neutron star-black hole mergers: simulations,
+gravitational-wave signals, ejecta, kilonovae, short gamma-ray bursts and
+merger remnants. Not isolated neutron stars or pulsars.
+"""
+
+[[category]]
+title = "Dense matter equation of state"
+description = """
+The equation of state of neutron star matter: theory, and constraints from
+masses, radii, tidal deformability or nuclear experiments.
+"""
+
+[[category]]
+title = "Numerical relativity"
+description = """
+Methods and codes for solving the Einstein equations numerically, with or
+without matter: formulations, initial data, wave extraction, code comparisons.
+"""

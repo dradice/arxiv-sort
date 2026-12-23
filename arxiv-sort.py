@@ -318,21 +318,18 @@ def shorten_authors(authors, limit=8):
     return ", ".join(names[:limit]) + f", and {len(names) - limit} more"
 
 
-def render_paper(paper, fit=None, collapsed=False):
-    url = "https://arxiv.org/abs/" + escape(paper["id"], quote=True)
+def render_paper(paper, fit=None):
+    paper_id = escape(paper["id"], quote=True)
     tags = ""
     if fit == "related":
         tags += '<span class="tag">related</span>'
     if paper["kind"] == "cross":
         tags += '<span class="tag">cross-list</span>'
-    abstract = f"<p>{escape(paper['abstract'])}</p>"
-    if collapsed:
-        abstract = f"<details><summary>Abstract</summary>{abstract}</details>"
     return f"""<article id="{slug(paper['id'])}">
-<h3><a href="{url}">{escape(paper['title'])}</a></h3>
+<h3><a href="https://arxiv.org/pdf/{paper_id}">{escape(paper['title'])}</a></h3>
 <p class="dim">{escape(shorten_authors(paper['authors']))}</p>
-<p class="dim">{tags}{escape(paper['id'])} · {escape(', '.join(paper['subjects']))}</p>
-{abstract}
+<p class="dim">{tags}<a href="https://arxiv.org/abs/{paper_id}">{paper_id}</a> · {escape(', '.join(paper['subjects']))}</p>
+<details><summary>Abstract</summary><p>{escape(paper['abstract'])}</p></details>
 </article>"""
 
 
@@ -357,7 +354,7 @@ def render(cfg, record, failed):
     sections = []  # (title, count, body)
     if unsorted_papers:
         sections.append(("Not sorted yet", len(unsorted_papers),
-                         "\n".join(render_paper(p, collapsed=True) for p in unsorted_papers)))
+                         "\n".join(render_paper(p) for p in unsorted_papers)))
     for category in cfg["category"]:
         title = category["title"]
         full[title].sort(key=lambda entry: entry[1] != "core")
@@ -368,7 +365,7 @@ def render(cfg, record, failed):
         sections.append((title, len(body),
                          "\n".join(body) or '<p class="dim">Nothing today.</p>'))
     sections.append((cfg["catch_all"], len(rest),
-                     "\n".join(render_paper(p, collapsed=True) for p in rest)
+                     "\n".join(render_paper(p) for p in rest)
                      or '<p class="dim">Nothing today.</p>'))
 
     toc = "\n".join(
